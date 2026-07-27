@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>CYBER DETECTIVE 2080 : THE FINAL CODE</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Orbitron & Rajdhani & Noto Sans KR -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@600;700&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --neon-green: #00ff66;
+            --neon-cyan: #00f0ff;
+            --neon-red: #ff0055;
+            --neon-yellow: #ffe600;
+            --bg-dark: #050811;
+            --card-bg: rgba(10, 18, 32, 0.9);
+        }
+
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: var(--bg-dark);
+            color: #ffffff;
+            overflow-x: hidden;
+            touch-action: manipulation;
+        }
+
+        .font-orbitron { font-family: 'Orbitron', sans-serif; }
+        .font-rajdhani { font-family: 'Rajdhani', sans-serif; }
+
+        /* Glowing Cyber Borders */
+        .neon-border-cyan {
+            border: 1px solid var(--neon-cyan);
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.25), inset 0 0 10px rgba(0, 240, 255, 0.15);
+        }
+
+        .neon-border-green {
+            border: 1px solid var(--neon-green);
+            box-shadow: 0 0 15px rgba(0, 255, 102, 0.3);
+        }
+
+        .neon-border-red {
+            border: 1px solid var(--neon-red);
+            box-shadow: 0 0 15px rgba(255, 0, 85, 0.4);
+        }
+
+        .neon-text-cyan { text-shadow: 0 0 10px rgba(0, 240, 255, 0.8); }
+        .neon-text-green { text-shadow: 0 0 10px rgba(0, 255, 102, 0.8); }
+        .neon-text-red { text-shadow: 0 0 10px rgba(255, 0, 85, 0.8); }
+
+        /* Tab Switcher Style */
+        .evidence-tab {
+            background: rgba(15, 25, 45, 0.7);
+            border: 1px solid rgba(0, 240, 255, 0.2);
+            transition: all 0.2s ease;
+        }
+
+        .evidence-tab.active {
+            background: rgba(0, 240, 255, 0.2);
+            border-color: var(--neon-cyan);
+            color: var(--neon-cyan);
+            box-shadow: 0 0 10px rgba(0, 240, 255, 0.3);
+        }
+
+        /* Option Selector Cards */
+        .choice-card {
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .choice-card:hover {
+            border-color: var(--neon-cyan);
+            background: rgba(0, 240, 255, 0.1);
+        }
+
+        .choice-card.selected {
+            border-color: var(--neon-yellow) !important;
+            background: rgba(255, 230, 0, 0.15) !important;
+            box-shadow: 0 0 15px rgba(255, 230, 0, 0.4);
+            transform: scale(1.02);
+        }
+
+        /* Submit Button Style */
+        .cyber-submit-btn {
+            background: linear-gradient(135deg, #00f0ff 0%, #0055ff 100%);
+            color: #000;
+            font-weight: 900;
+            clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+            transition: all 0.25s ease;
+        }
+
+        .cyber-submit-btn:hover:not(:disabled) {
+            filter: brightness(1.25);
+            box-shadow: 0 0 25px rgba(0, 240, 255, 0.8);
+        }
+
+        .cyber-submit-btn:disabled {
+            background: #1e293b;
+            color: #475569;
+            cursor: not-allowed;
+            clip-path: none;
+        }
+
+        /* Scanline Overlay */
+        .scanline {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.3) 50%);
+            background-size: 100% 4px;
+            z-index: 1;
+            pointer-events: none;
+            opacity: 0.5;
+        }
+
+        #bg-canvas {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Glitch Animation for Alarm */
+        @keyframes glitch {
+            0% { transform: translate(0); }
+            20% { transform: translate(-2px, 2px); }
+            40% { transform: translate(-2px, -2px); }
+            60% { transform: translate(2px, 2px); }
+            80% { transform: translate(2px, -2px); }
+            100% { transform: translate(0); }
+        }
+
+        .glitch-alarm {
+            animation: glitch 0.3s infinite;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-3 sm:p-5 select-none">
+
+    <canvas id="bg-canvas"></canvas>
+    <div class="scanline"></div>
+
+    <!-- Main Game Container (ZEP Popup Optimized) -->
+    <main class="relative z-10 w-full max-w-md bg-[var(--card-bg)] backdrop-blur-md rounded-2xl neon-border-cyan p-4 sm:p-5 shadow-2xl flex flex-col justify-between min-h-[620px]">
+
+        <div>
+            <!-- HUD Header -->
+            <header class="flex items-center justify-between border-b border-cyan-500/30 pb-3 mb-3">
+                <div class="flex items-center gap-2">
+                    <span class="inline-block w-3 h-3 rounded-full bg-red-500 animate-ping"></span>
+                    <h1 class="font-orbitron font-extrabold text-base text-cyan-400 tracking-wider">CYBER MISSION 2080</h1>
+                </div>
+                <div class="font-rajdhani text-xs bg-red-950/80 border border-red-500/50 text-red-400 px-2 py-0.5 rounded font-bold">
+                    SYSTEM LOCKDOWN
+                </div>
+            </header>
+
+            <!-- Mission Story Intro -->
+            <div id="story-banner" class="bg-slate-900/90 rounded-lg p-3 border border-cyan-500/30 mb-3 text-xs leading-relaxed">
+                <p class="text-cyan-300 font-bold mb-1"><i class="fa-solid fa-triangle-exclamation text-yellow-400 mr-1"></i> [EMERGENCY SYSTEM LOCKDOWN]</p>
+                <p class="text-gray-300">Analyze the single decrypted evidence transmission below and find the master code to unlock the station.</p>
+            </div>
+
+            <!-- Single Decrypted Evidence (No Tabs & No Korean Translation) -->
+            <div class="mb-3">
+                <div class="bg-black/80 rounded-xl p-4 border border-cyan-500/40 min-h-[140px] relative flex flex-col justify-center shadow-inner">
+                    <div class="absolute -top-2.5 right-3 bg-cyan-950 text-cyan-400 border border-cyan-500/50 font-mono text-[9px] px-2 py-0.5 rounded uppercase tracking-wider">
+                        TRANSMISSION #802
+                    </div>
+
+                    <div class="space-y-2">
+                        <span class="text-[10px] text-cyan-400/80 font-mono tracking-wider block"><i class="fa-solid fa-satellite-dish mr-1"></i> [CLASSIFIED LOG DECRYPTED]</span>
+                        <p class="text-sm sm:text-base font-medium text-white leading-relaxed font-rajdhani tracking-wide">
+                            "The intruder is <span class="text-red-400 font-bold">NOT</span> a doctor or a pilot. 
+                            This person <span class="text-yellow-300 font-bold underline underline-offset-4">will travel</span> into deep space next year. 
+                            This hero is <span class="text-cyan-300 font-bold underline underline-offset-4">braver than</span> a lion, wears a heavy spacesuit, and works on the Moon. 
+                            What job is this <span class="text-yellow-300 font-bold">9-letter</span> word?"
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Final Answer Selection Area -->
+            <div class="mt-4">
+                <label class="block text-xs font-orbitron font-bold text-cyan-300 mb-2 tracking-wider flex items-center justify-between">
+                    <span>SELECT MASTER OVERRIDE CODE (1개 선택)</span>
+                    <span class="text-[10px] text-yellow-400 font-mono"><i class="fa-solid fa-lock"></i> CHOOSE CAREFULLY</span>
+                </label>
+
+                <div class="grid grid-cols-2 gap-2" id="options-grid">
+                    <!-- Choice 1 -->
+                    <button onclick="selectAnswer(0, 'DOCTOR')" class="choice-card p-3 rounded-xl text-left flex flex-col justify-between">
+                        <div class="flex items-center justify-between w-full">
+                            <span class="font-orbitron font-bold text-xs text-cyan-400">[A]</span>
+                            <span class="text-[10px] text-gray-400 font-mono">6 Letters</span>
+                        </div>
+                        <span class="font-bold text-sm text-white mt-1">DOCTOR</span>
+                        <span class="text-[11px] text-gray-400">의사</span>
+                    </button>
+
+                    <!-- Choice 2 (Correct) -->
+                    <button onclick="selectAnswer(1, 'ASTRONAUT')" class="choice-card p-3 rounded-xl text-left flex flex-col justify-between">
+                        <div class="flex items-center justify-between w-full">
+                            <span class="font-orbitron font-bold text-xs text-cyan-400">[B]</span>
+                            <span class="text-[10px] text-yellow-400 font-mono font-bold">9 Letters</span>
+                        </div>
+                        <span class="font-bold text-sm text-white mt-1">ASTRONAUT</span>
+                        <span class="text-[11px] text-gray-400">우주비행사</span>
+                    </button>
+
+                    <!-- Choice 3 -->
+                    <button onclick="selectAnswer(2, 'SCIENTIST')" class="choice-card p-3 rounded-xl text-left flex flex-col justify-between">
+                        <div class="flex items-center justify-between w-full">
+                            <span class="font-orbitron font-bold text-xs text-cyan-400">[C]</span>
+                            <span class="text-[10px] text-gray-400 font-mono">9 Letters</span>
+                        </div>
+                        <span class="font-bold text-sm text-white mt-1">SCIENTIST</span>
+                        <span class="text-[11px] text-gray-400">과학자</span>
+                    </button>
+
+                    <!-- Choice 4 -->
+                    <button onclick="selectAnswer(3, 'ENGINEER')" class="choice-card p-3 rounded-xl text-left flex flex-col justify-between">
+                        <div class="flex items-center justify-between w-full">
+                            <span class="font-orbitron font-bold text-xs text-cyan-400">[D]</span>
+                            <span class="text-[10px] text-gray-400 font-mono">8 Letters</span>
+                        </div>
+                        <span class="font-bold text-sm text-white mt-1">ENGINEER</span>
+                        <span class="text-[11px] text-gray-400">엔지니어</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Submit Footer -->
+        <footer class="pt-3 border-t border-cyan-500/20 mt-4">
+            <button id="submit-btn" onclick="submitFinalAnswer()" disabled class="cyber-submit-btn w-full py-3.5 text-center text-base font-orbitron tracking-widest uppercase flex items-center justify-center gap-2">
+                <i class="fa-solid fa-key text-sm"></i>
+                <span>OVERRIDE SYSTEM (제출하기)</span>
+            </button>
+        </footer>
+
+        <!-- Result Screen Modal (Hidden by default) -->
+        <div id="result-modal" class="hidden absolute inset-0 z-50 bg-black/95 backdrop-blur-xl rounded-2xl p-5 flex flex-col items-center justify-center text-center">
+            
+            <div id="result-badge" class="w-20 h-20 rounded-full flex items-center justify-center text-4xl mb-3 border-2">
+                <!-- Icon via JS -->
+            </div>
+
+            <h2 id="result-status" class="font-orbitron text-2xl font-black mb-1">SYSTEM STATUS</h2>
+            <p id="result-subtext" class="text-xs text-gray-300 mb-5 px-4">Result description goes here...</p>
+
+            <div id="result-box" class="w-full bg-slate-900/90 rounded-xl p-4 border mb-5 text-left text-xs font-mono space-y-2">
+                <div class="flex justify-between border-b border-gray-800 pb-1.5">
+                    <span class="text-gray-400">제출한 암호:</span>
+                    <span id="res-chosen" class="font-bold text-white">--</span>
+                </div>
+                <div class="flex justify-between border-b border-gray-800 pb-1.5">
+                    <span class="text-gray-400">해독 성공 여부:</span>
+                    <span id="res-match" class="font-bold">--</span>
+                </div>
+
+                <div id="passcode-box" class="hidden bg-cyan-950/80 border-2 border-cyan-400 p-3 rounded-lg text-center my-2 shadow-[0_0_15px_rgba(0,240,255,0.3)]">
+                    <div class="text-[10px] text-cyan-300 font-bold uppercase tracking-widest mb-1">
+                        <i class="fa-solid fa-key text-yellow-400 mr-1"></i> ZEP 탈출 비밀번호 (PASSCODE)
+                    </div>
+                    <div id="res-passcode" class="text-2xl font-black font-orbitron text-yellow-300 tracking-widest text-shadow">
+                        2080
+                    </div>
+                </div>
+
+                <div class="flex justify-between pt-0.5">
+                    <span class="text-gray-400">최종 보안 등급:</span>
+                    <span id="res-rank" class="font-bold text-yellow-300 font-orbitron">--</span>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="w-full space-y-2">
+                <button onclick="copyZepResult()" class="w-full py-3 bg-cyan-950 hover:bg-cyan-900 border border-cyan-400 text-cyan-300 rounded-lg text-xs font-bold transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-copy"></i> ZEP 채팅용 미션 보고서 복사하기
+                </button>
+                <button onclick="resetMission()" class="w-full py-2.5 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-lg text-xs font-bold font-orbitron">
+                    <i class="fa-solid fa-rotate-right mr-1"></i> RE-TRY MISSION
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        /* Game State Variables */
+        let selectedIndex = null;
+        let selectedWord = "";
+        const CORRECT_WORD = "ASTRONAUT";
+        const CORRECT_INDEX = 1;
+        const SECRET_PASSCODE = "2080"; // 4자리 비밀번호 지정
+
+        // Web Audio API Synthesizer
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playSFX(type) {
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            const now = audioCtx.currentTime;
+
+            if (type === 'select') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(440, now);
+                osc.frequency.setValueAtTime(880, now + 0.08);
+                gain.gain.setValueAtTime(0.15, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+                osc.start(now);
+                osc.stop(now + 0.08);
+            } else if (type === 'success') {
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(523.25, now);
+                osc.frequency.setValueAtTime(659.25, now + 0.12);
+                osc.frequency.setValueAtTime(783.99, now + 0.24);
+                osc.frequency.setValueAtTime(1046.50, now + 0.36);
+                gain.gain.setValueAtTime(0.2, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+                osc.start(now);
+                osc.stop(now + 0.5);
+            } else if (type === 'fail') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(300, now);
+                osc.frequency.linearRampToValueAtTime(100, now + 0.4);
+                gain.gain.setValueAtTime(0.25, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+                osc.start(now);
+                osc.stop(now + 0.4);
+            }
+        }
+
+        /* Answer Selection Logic */
+        function selectAnswer(index, word) {
+            playSFX('select');
+            selectedIndex = index;
+            selectedWord = word;
+
+            const submitBtn = document.getElementById('submit-btn');
+            submitBtn.disabled = false;
+
+            const cards = document.querySelectorAll('.choice-card');
+            cards.forEach((card, idx) => {
+                if (idx === index) {
+                    card.classList.add('selected');
+                } else {
+                    card.classList.remove('selected');
+                }
+            });
+        }
+
+        /* Final Submit Logic */
+        function submitFinalAnswer() {
+            if (selectedIndex === null) return;
+
+            const isCorrect = (selectedWord === CORRECT_WORD);
+            const modal = document.getElementById('result-modal');
+            const badge = document.getElementById('result-badge');
+            const statusText = document.getElementById('result-status');
+            const subtext = document.getElementById('result-subtext');
+            const resultBox = document.getElementById('result-box');
+
+            document.getElementById('res-chosen').textContent = selectedWord;
+
+            modal.classList.remove('hidden');
+
+            if (isCorrect) {
+                playSFX('success');
+                badge.className = "w-20 h-20 rounded-full flex items-center justify-center text-4xl mb-3 border-2 border-green-400 bg-green-950/60 text-green-400 shadow-[0_0_25px_rgba(0,255,102,0.6)] animate-bounce";
+                badge.innerHTML = `<i class="fa-solid fa-lock-open"></i>`;
+
+                statusText.textContent = "ACCESS GRANTED";
+                statusText.className = "font-orbitron text-2xl font-black mb-1 text-green-400 neon-text-green";
+                
+                subtext.textContent = "Congratulations! You decrypted the master code! Use the 4-digit passcode below to unlock the door.";
+
+                resultBox.className = "w-full bg-slate-900/90 rounded-xl p-4 border border-green-500/40 mb-5 text-left text-xs font-mono space-y-2";
+                document.getElementById('res-match').textContent = "⭕ SUCCESS (100%)";
+                document.getElementById('res-match').className = "font-bold text-green-400";
+                document.getElementById('res-rank').textContent = "S-CLASS CYBER AGENT";
+
+                /* 비밀번호 박스 표시 */
+                document.getElementById('passcode-box').classList.remove('hidden');
+                document.getElementById('res-passcode').textContent = SECRET_PASSCODE;
+
+            } else {
+                playSFX('fail');
+                badge.className = "w-20 h-20 rounded-full flex items-center justify-center text-4xl mb-3 border-2 border-red-500 bg-red-950/60 text-red-500 shadow-[0_0_25px_rgba(255,0,85,0.6)] glitch-alarm";
+                badge.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i>`;
+
+                statusText.textContent = "ACCESS DENIED";
+                statusText.className = "font-orbitron text-2xl font-black mb-1 text-red-500 neon-text-red";
+
+                subtext.textContent = `Access Denied! '${selectedWord}' is incorrect. Re-read the clues: spacesuit, Moon, braver than a lion, and 9 letters.`;
+
+                resultBox.className = "w-full bg-slate-900/90 rounded-xl p-4 border border-red-500/40 mb-5 text-left text-xs font-mono space-y-2";
+                document.getElementById('res-match').textContent = "❌ FAILED (0%)";
+                document.getElementById('res-match').className = "font-bold text-red-400";
+                document.getElementById('res-rank').textContent = "RE-TRY REQUIRED";
+
+                /* 비밀번호 박스 숨김 */
+                document.getElementById('passcode-box').classList.add('hidden');
+            }
+        }
+
+        /* Reset Game */
+        function resetMission() {
+            selectedIndex = null;
+            selectedWord = "";
+            document.getElementById('submit-btn').disabled = true;
+
+            const cards = document.querySelectorAll('.choice-card');
+            cards.forEach(card => card.classList.remove('selected'));
+
+            document.getElementById('result-modal').classList.add('hidden');
+            document.getElementById('passcode-box').classList.add('hidden');
+        }
+
+        /* ZEP Clipboard Result Copying */
+        function copyZepResult() {
+            const isCorrect = (selectedWord === CORRECT_WORD);
+            const statusText = isCorrect ? "임무 성공 (ACCESS GRANTED) 🚀" : "임무 실패 (ACCESS DENIED) ⚠️";
+            const reportText = `[CYBER DETECTIVE 2080] 우주기지 암호 해독 결과\n- 결과: ${statusText}\n- 제출한 코드: ${selectedWord || '없음'}\n${isCorrect ? `- 4자리 탈출 비밀번호: [ ${SECRET_PASSCODE} ]\n` : ''}- 최종 평가: ${isCorrect ? 'S-CLASS CYBER AGENT' : '재도전 필요'}`;
+
+            const textarea = document.createElement('textarea');
+            textarea.value = reportText;
+            document.body.appendChild(textarea);
+            textarea.select();
+            
+            try {
+                document.execCommand('copy');
+                alert("ZEP 채팅창에 붙여넣기(Ctrl+V) 할 수 있도록 비밀번호가 포함된 보고서가 복사되었습니다!");
+            } catch (err) {
+                console.error("복사 실패:", err);
+            }
+            document.body.removeChild(textarea);
+        }
+
+        /* Animated Background Grid */
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        const gridParticles = Array.from({ length: 30 }, () => ({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            size: Math.random() * 2 + 0.5,
+            speedY: Math.random() * 0.8 + 0.2,
+            opacity: Math.random() * 0.7 + 0.3
+        }));
+
+        function animateCanvas() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#00f0ff';
+
+            gridParticles.forEach(p => {
+                p.y -= p.speedY;
+                if (p.y < 0) p.y = canvas.height;
+                ctx.globalAlpha = p.opacity;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            requestAnimationFrame(animateCanvas);
+        }
+
+        window.onload = () => {
+            animateCanvas();
+        };
+    </script>
+</body>
+</html>
